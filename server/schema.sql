@@ -1,0 +1,56 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  login TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin', 'operator')),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS patients (
+  id SERIAL PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone TEXT DEFAULT '',
+  admit_date TEXT NOT NULL,
+  discharge_date TEXT DEFAULT '',
+  status TEXT DEFAULT 'Oddiy',
+  diagnosis TEXT DEFAULT '',
+  notes TEXT DEFAULT '',
+  paid NUMERIC(14,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stock (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  unit TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS medicine_assignments (
+  id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  stock_id INTEGER NOT NULL REFERENCES stock(id),
+  medicine TEXT NOT NULL,
+  qty INTEGER NOT NULL,
+  unit TEXT NOT NULL,
+  before_count INTEGER NOT NULL,
+  after_count INTEGER NOT NULL,
+  assigned_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS patient_services (
+  id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  service_name TEXT NOT NULL,
+  amount NUMERIC(14,2) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS patient_payments (
+  id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  amount NUMERIC(14,2) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
